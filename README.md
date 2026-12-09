@@ -31,7 +31,25 @@ cd ~/dev/.agents && git init && git add -A && git commit -m "init agent config"
 ./bin/link.sh --dry-run     # preview
 ./bin/link.sh               # apply
 # then merge integrations/claude-settings.snippet.json into ~/.claude/settings.json
+# (for Claude Code command guard)
 ```
+
+### Cline
+
+Cline discovers rules and skills automatically from these locations, all of which
+`bin/link.sh` populates:
+
+| Cline reads from | Linked from |
+|------------------|-------------|
+| `~/.agents/AGENTS.md` | `AGENTS.md` |
+| `~/.agents/skills/<name>/` | `skills/<name>/SKILL.md` |
+| `~/.cline/rules/*.md` | `rules/*.md` |
+| `~/.cline/rules/lang/*.md` | `rules/lang/*.md` |
+
+No additional Cline settings change is required. If you want to customize Cline
+behavior, review `integrations/cline-settings.snippet.json` and apply the
+relevant fields to your Cline settings (e.g. `autoApproveShellCommands`). You can
+also review and toggle individual rules in Cline's Rules panel.
 
 ## Try the guard
 

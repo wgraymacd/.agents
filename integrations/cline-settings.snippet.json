@@ -1,0 +1,7 @@
+{
+  "cline": {
+    "customInstructions": "Follow the global agent rules in ~/dev/.agents/AGENTS.md. Review terminal commands using the command-risk-review skill before running anything non-trivial. Never rewrite git history (rebase, reset --hard, commit --amend, push --force). Ask before pushing, merging, pulling, or destructive filesystem operations.",
+    "autoApproveShellCommands": false,
+    "requireApprovalForShellCommands": true
+  }
+}
