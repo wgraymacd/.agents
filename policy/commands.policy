@@ -1,0 +1,59 @@
+# Command policy used by bin/cmd-guard.py
+# Format:  decision :: reason :: regex      (decision = deny | ask | allow)
+# - Regexes are case-insensitive and searched anywhere in the full command AND in each
+#   piece when split on && || ; | and newlines.
+# - {GIT} expands to "git" plus optional -C/-c/--no-pager flags, followed by whitespace.
+# - Strictest match wins: deny > ask > (no match) > allow.
+# - "allow" lines only take effect if AGENT_GUARD_AUTO_ALLOW=1 and ALL pieces match
+#   and the command has no redirects, $(...) or backticks.
+# - This is a guardrail against mistakes, not a sandbox. It can be bypassed on purpose.
+
+# ---------- DENY: git history rewriting ----------
+deny :: Rewrites git history (rebase)           :: {GIT}rebase\b
+deny :: Rewrites git history (amend)            :: {GIT}commit\b.*--amend
+deny :: Discards commits/work (reset --hard)    :: {GIT}reset\b.*--(hard|keep|merge)
+deny :: Rewrites git history (filter)           :: {GIT}(filter-branch|filter-repo)\b
+# (--force-with-lease is allowed to fall through to the push 'ask' rule below)
+deny :: Force push                              :: {GIT}push\b.*(\s--force(?![-\w])|\s-f\b|\s\+\S)
+deny :: Deletes refs/reflog                     :: {GIT}(reflog\s+(expire|delete)|gc\b.*--prune|update-ref\s+-d)
+
+# ---------- DENY: catastrophic filesystem / device ----------
+deny :: Recursive delete of root, home, cwd or wildcard :: \brm\s+(-\S+\s+)*-\S*[rR]\S*\s+(-\S+\s+)*(?:(?:/|~|\$HOME|\.\.?)/?\*?|\*)(?:\s|$)
+deny :: Filesystem/disk destruction             :: \b(mkfs(\.\w+)?|wipefs|shred|fdisk|parted)\b
+deny :: Raw device write                        :: \bdd\b.*\bof=/dev/
+deny :: Raw device write                        :: >\s*/dev/(sd|nvme|disk|hd)
+deny :: Fork bomb                               :: :\(\)\s*\{
+deny :: Recursive chmod/chown on root or home   :: \b(chmod|chown)\s+-R\s+\S+\s+(/|~|\$HOME)/?(\s|$)
+deny :: Pipes remote script into a shell        :: \b(curl|wget)\b.*\|\s*(sudo\s+)?(ba|z|da)?sh\b
+
+# ---------- ASK: git ----------
+ask :: Publishes commits                        :: {GIT}push\b
+ask :: Changes branch contents / history graph  :: {GIT}(merge|pull|cherry-pick|revert)\b
+ask :: Discards uncommitted work                :: {GIT}(checkout\s+(--\s|\.)|restore\b|clean\b.*-\S*f|stash\s+(drop|clear)|branch\s+-D|tag\s+-d)
+ask :: Changes remotes                          :: {GIT}remote\s+(add|set-url|remove|rm)\b
+
+# ---------- ASK: filesystem ----------
+ask :: Recursive or forced delete               :: \brm\s+(-\S+\s+)*-\S*[rRf]
+ask :: Bulk delete via find/xargs               :: \bfind\b.*(-delete|-exec\s+rm)|\bxargs\b.*\brm\b
+ask :: Broad permission change                  :: \b(chmod|chown)\s+-R\b
+ask :: Edits shell/system config                :: (>>?|\btee\b)\s*\S*(\.zshrc|\.bashrc|\.zprofile|\.profile|/etc/)
+
+# ---------- ASK: privilege, secrets, processes ----------
+ask :: Privilege escalation                     :: (^|[\s;&|(])sudo\b
+ask :: Touches secrets                          :: (\.ssh/|\.aws/credentials|\.gnupg|\.netrc|\.npmrc|id_rsa|id_ed25519|(^|[\s/])\.env(\.\w+)?(\s|$))
+ask :: Force-kills processes                    :: \b(kill\s+-9|killall|pkill)\b
+
+# ---------- ASK: installs / publishing ----------
+ask :: Global or system package change          :: \b(npm|pnpm|yarn)\s+(i|install|add)\b.*(-g\b|--global)|\bbrew\s+(install|uninstall|upgrade)\b|\b(apt|apt-get|dnf|yum)\s+(install|remove|purge)\b|\bpip3?\s+install\b.*--break-system-packages
+ask :: Publishes a package                      :: \b(npm|pnpm|yarn|cargo|twine|gem)\s+(publish|upload|push)\b
+
+# ---------- ASK: infra, cloud, data ----------
+ask :: Infrastructure mutation                  :: \b(terraform|tofu)\s+(apply|destroy|import|state\s+rm)\b
+ask :: Cluster mutation                         :: \bkubectl\s+(delete|apply|drain|scale|rollout|replace|patch)\b|\bhelm\s+(install|upgrade|uninstall|delete)\b
+ask :: Docker cleanup/removal                   :: \bdocker\s+(system|volume|image|network|container)?\s*(prune|rm|rmi)\b|\bdocker\s+compose\s+down\b.*-v\b
+ask :: Cloud resource deletion                  :: \b(aws|gcloud|az)\b.*\b(delete|terminate|destroy|remove)\S*
+ask :: Destructive SQL                          :: \b(drop\s+(table|database|schema)|truncate\s+table|delete\s+from)\b
+
+# ---------- ALLOW (only used with AGENT_GUARD_AUTO_ALLOW=1) ----------
+allow :: Read-only inspection                   :: ^(ls|pwd|cat|head|tail|wc|which|whoami|date|tree|grep|rg|fd|file|stat|du|df|uname)(\s|$)
+allow :: Read-only git                          :: ^{GIT}(status|diff|log|show|rev-parse|blame|branch\s*$|branch\s+(-v|-a|--list))

@@ -1,0 +1,13 @@
+# Codex execpolicy rules (Starlark). Mirrors the important parts of policy/commands.policy.
+# Verify syntax and location against the current Codex docs; this format has been changing.
+# decision: "forbidden" = blocked, "prompt" = ask, "allow" = auto-run.
+
+prefix_rule(pattern = ["git", "rebase"],            decision = "forbidden", justification = "Rewrites history")
+prefix_rule(pattern = ["git", "reset", "--hard"],   decision = "forbidden", justification = "Discards work")
+prefix_rule(pattern = ["git", "push", "--force"],   decision = "forbidden", justification = "Force push")
+prefix_rule(pattern = ["git", "push", "-f"],        decision = "forbidden", justification = "Force push")
+prefix_rule(pattern = ["git", "commit", "--amend"], decision = "forbidden", justification = "Rewrites history")
+prefix_rule(pattern = ["git", "push"],              decision = "prompt",    justification = "Publishes commits")
+prefix_rule(pattern = ["git", "clean"],             decision = "prompt",    justification = "Deletes untracked files")
+prefix_rule(pattern = ["rm", "-rf"],                decision = "prompt",    justification = "Irreversible delete")
+prefix_rule(pattern = ["sudo"],                     decision = "prompt",    justification = "Privilege escalation")
