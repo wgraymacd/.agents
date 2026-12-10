@@ -28,7 +28,7 @@ RANK = {"allow": 0, "pass": 1, "ask": 2, "deny": 3}
 
 def load_rules():
     rules = []
-    for n, raw in enumerate(POLICY.read_text().splitlines(), 1):
+    for n, raw in enumerate(POLICY.read_text(encoding="utf-8").splitlines(), 1):
         line = raw.strip()
         if not line or line.startswith("#"):
             continue
@@ -62,8 +62,8 @@ def evaluate(cmd, rules):
 def log(decision, reason, cmd):
     try:
         LOG.parent.mkdir(parents=True, exist_ok=True)
-        with LOG.open("a") as f:
-            f.write(f"{time.strftime('%F %T')}\t{decision}\t{reason}\t{cmd[:300]!r}\n")
+        with LOG.open("a", encoding="utf-8") as f:
+            f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')}\t{decision}\t{reason}\t{cmd[:300]!r}\n")
     except OSError:
         pass
 

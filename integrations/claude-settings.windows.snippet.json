@@ -1,0 +1,16 @@
+{
+  "_comment": "Windows Claude Code PreToolUse hook snippet. Replace `uv run python` with `py -3` or `python` if Python is directly on PATH.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run python \"%USERPROFILE%\\dev\\.agents\\bin\\cmd-guard.py\""
+          }
+        ]
+      }
+    ]
+  }
+}

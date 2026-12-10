@@ -1,7 +1,16 @@
 {
-  "cline": {
-    "customInstructions": "Follow the global agent rules in ~/dev/.agents/AGENTS.md. Review terminal commands using the command-risk-review skill before running anything non-trivial. Never rewrite git history (rebase, reset --hard, commit --amend, push --force). Ask before pushing, merging, pulling, or destructive filesystem operations.",
-    "autoApproveShellCommands": false,
-    "requireApprovalForShellCommands": true
+  "_comment": "Reference notes for Cline settings (do NOT paste verbatim into VS Code settings.json — configure these in the Cline UI under Auto-Approve and Rules & Skills).",
+  "recommendedUiSettings": {
+    "autoApprove": {
+      "executeSafeCommands": true,
+      "executeAllCommands": false,
+      "yoloMode": false
+    },
+    "rulesAndSkills": {
+      "globalAgentsMd": "~/.agents/AGENTS.md",
+      "globalSkills": "~/.agents/skills/",
+      "globalRules": "~/.cline/rules/",
+      "conditionalLanguageRules": "~/.cline/rules/lang/"
+    }
   }
 }

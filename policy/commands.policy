@@ -19,12 +19,15 @@ deny :: Deletes refs/reflog                     :: {GIT}(reflog\s+(expire|delete
 
 # ---------- DENY: catastrophic filesystem / device ----------
 deny :: Recursive delete of root, home, cwd or wildcard :: \brm\s+(-\S+\s+)*-\S*[rR]\S*\s+(-\S+\s+)*(?:(?:/|~|\$HOME|\.\.?)/?\*?|\*)(?:\s|$)
-deny :: Filesystem/disk destruction             :: \b(mkfs(\.\w+)?|wipefs|shred|fdisk|parted)\b
+deny :: Recursive Windows delete of root, home, cwd or wildcard :: \b(Remove-Item|ri|rm|del|erase|rd|rmdir)\b.*(-(Recurse|r)\b|/s\b).*['"]?(?:[a-z]:\\?\*?|\\|~|\$HOME|\$env:(USERPROFILE|HOME|SystemRoot|WINDIR)|\.\.?\\?\*?|\*)['"]?(?:\s|$)
+deny :: Filesystem/disk destruction             :: \b(mkfs(\.\w+)?|wipefs|shred|fdisk|parted|diskpart|Clear-Disk|Initialize-Disk|Format-Volume)\b
+deny :: Windows drive format                    :: (^|[\s;&|(])format(\.com|\.exe)?\s+[a-z]:
 deny :: Raw device write                        :: \bdd\b.*\bof=/dev/
 deny :: Raw device write                        :: >\s*/dev/(sd|nvme|disk|hd)
 deny :: Fork bomb                               :: :\(\)\s*\{
 deny :: Recursive chmod/chown on root or home   :: \b(chmod|chown)\s+-R\s+\S+\s+(/|~|\$HOME)/?(\s|$)
 deny :: Pipes remote script into a shell        :: \b(curl|wget)\b.*\|\s*(sudo\s+)?(ba|z|da)?sh\b
+deny :: Pipes remote script into PowerShell     :: \b(irm|iwr|Invoke-RestMethod|Invoke-WebRequest|curl|wget)\b.*\|\s*(iex|Invoke-Expression|powershell|pwsh)\b
 
 # ---------- ASK: git ----------
 ask :: Publishes commits                        :: {GIT}push\b
@@ -34,17 +37,20 @@ ask :: Changes remotes                          :: {GIT}remote\s+(add|set-url|re
 
 # ---------- ASK: filesystem ----------
 ask :: Recursive or forced delete               :: \brm\s+(-\S+\s+)*-\S*[rRf]
+ask :: Recursive or forced Windows delete       :: \b(Remove-Item|ri|del|erase|rd|rmdir)\b.*(-(Recurse|Force|r|fo)\b|/s\b|/q\b)
 ask :: Bulk delete via find/xargs               :: \bfind\b.*(-delete|-exec\s+rm)|\bxargs\b.*\brm\b
-ask :: Broad permission change                  :: \b(chmod|chown)\s+-R\b
-ask :: Edits shell/system config                :: (>>?|\btee\b)\s*\S*(\.zshrc|\.bashrc|\.zprofile|\.profile|/etc/)
+ask :: Broad permission change                  :: \b(chmod|chown)\s+-R\b|\bicacls\b.*(/grant|/deny|/remove|/reset|/setowner)|\btakeown\b
+ask :: Edits shell/system config                :: (>>?|\btee\b|\bSet-Content\b|\bAdd-Content\b|\bOut-File\b)\s*\S*(\.zshrc|\.bashrc|\.zprofile|\.profile|/etc/|Microsoft\.PowerShell_profile\.ps1|\$PROFILE\b)
+ask :: Windows registry mutation                :: \breg(\.exe)?\s+(add|delete|import|restore)\b|\b(Set-ItemProperty|New-ItemProperty|Remove-ItemProperty)\b.*HK(LM|CU|CR|U|CC):
 
 # ---------- ASK: privilege, secrets, processes ----------
-ask :: Privilege escalation                     :: (^|[\s;&|(])sudo\b
-ask :: Touches secrets                          :: (\.ssh/|\.aws/credentials|\.gnupg|\.netrc|\.npmrc|id_rsa|id_ed25519|(^|[\s/])\.env(\.\w+)?(\s|$))
-ask :: Force-kills processes                    :: \b(kill\s+-9|killall|pkill)\b
+ask :: Privilege escalation                     :: (^|[\s;&|(])(sudo|runas)\b|\bStart-Process\b.*-Verb\s+RunAs\b
+ask :: Touches secrets                          :: (\.ssh[/\\]|\.aws[/\\]credentials|\.gnupg|\.netrc|\.npmrc|id_rsa|id_ed25519|(^|[\s/\\])\.env(\.\w+)?(\s|$))
+ask :: Dumps environment variables              :: (^|[\s;&|(])(printenv|env)\s*($|[;&|])|\b(Get-ChildItem|gci|dir|ls)\s+env:
+ask :: Force-kills processes                    :: \b(kill\s+-9|killall|pkill)\b|\btaskkill\b.*\s/f\b|\bStop-Process\b.*-Force\b
 
 # ---------- ASK: installs / publishing ----------
-ask :: Global or system package change          :: \b(npm|pnpm|yarn)\s+(i|install|add)\b.*(-g\b|--global)|\bbrew\s+(install|uninstall|upgrade)\b|\b(apt|apt-get|dnf|yum)\s+(install|remove|purge)\b|\bpip3?\s+install\b.*--break-system-packages
+ask :: Global or system package change          :: \b(npm|pnpm|yarn)\s+(i|install|add)\b.*(-g\b|--global)|\bbrew\s+(install|uninstall|upgrade)\b|\b(apt|apt-get|dnf|yum)\s+(install|remove|purge)\b|\bpip3?\s+install\b.*--break-system-packages|\b(winget|choco|scoop)\s+(install|uninstall|upgrade|remove)\b
 ask :: Publishes a package                      :: \b(npm|pnpm|yarn|cargo|twine|gem)\s+(publish|upload|push)\b
 
 # ---------- ASK: infra, cloud, data ----------
@@ -55,5 +61,6 @@ ask :: Cloud resource deletion                  :: \b(aws|gcloud|az)\b.*\b(delet
 ask :: Destructive SQL                          :: \b(drop\s+(table|database|schema)|truncate\s+table|delete\s+from)\b
 
 # ---------- ALLOW (only used with AGENT_GUARD_AUTO_ALLOW=1) ----------
-allow :: Read-only inspection                   :: ^(ls|pwd|cat|head|tail|wc|which|whoami|date|tree|grep|rg|fd|file|stat|du|df|uname)(\s|$)
+allow :: Read-only inspection                   :: ^(ls|pwd|cat|head|tail|wc|which|where|whoami|date|tree|grep|rg|fd|file|stat|du|df|uname|Get-ChildItem|Get-Content|Get-Location|Select-String|Test-Path)(\s|$)
 allow :: Read-only git                          :: ^{GIT}(status|diff|log|show|rev-parse|blame|branch\s*$|branch\s+(-v|-a|--list))
+
