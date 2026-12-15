@@ -27,28 +27,43 @@ Markdown rules are only instructions. For a hard guarantee, use the enforced lay
 
 ## Setup
 
-### macOS / Linux
+Run the same command on **macOS, Linux, and Windows** to open the interactive harness selector (checkbox menu with `Up/Down` or `j/k`, `Space` to toggle, `a` for all/none, `Enter` to confirm):
+
 ```bash
 cd ~/dev/.agents
-git init && git add -A && git commit -m "init agent config"
-./bin/link.sh --dry-run     # preview
-./bin/link.sh               # apply
-# merge integrations/claude-settings.snippet.json into ~/.claude/settings.json
+uv run bin/link.py --dry-run                 # interactive selector + preview
+uv run bin/link.py                           # interactive selector + apply
 ```
 
-### Windows (PowerShell)
-```powershell
-cd "$env:USERPROFILE\dev\.agents"
-git init; git add -A; git commit -m "init agent config"
-.\bin\link.ps1 -DryRun      # preview
-.\bin\link.ps1              # apply
-# merge integrations\claude-settings.windows.snippet.json into $env:USERPROFILE\.claude\settings.json
+You can also pass harnesses non-interactively (useful for scripts or re-runs):
+
+```bash
+uv run bin/link.py --list                    # list supported harnesses and link targets
+uv run bin/link.py --harness cline,copilot   # link only Cline + GitHub Copilot
+uv run bin/link.py --all                     # link every supported harness
 ```
+
+If you don't use `uv`, run `python3 bin/link.py` (macOS/Linux), `py -3 bin/link.py` (Windows), or use the shell wrappers (`./bin/link.sh` / `.\bin\link.ps1`), which forward all flags to `bin/link.py`.
+
+### Supported harnesses
+
+| Harness key | Tool | What gets linked |
+|---|---|---|
+| `claude` | Claude Code | `~/dev/AGENTS.md`, `~/dev/CLAUDE.md` (`@AGENTS.md`), `~/.claude/skills/<name>/`, `~/.claude/commands/*.md` |
+| `codex` | Codex | `~/dev/AGENTS.md`, `~/.codex/skills/<name>/`, `~/.codex/rules/shared.rules` |
+| `cline` | Cline | `~/dev/AGENTS.md`, `~/.agents/AGENTS.md`, `~/.agents/skills/<name>/`, `~/.cline/skills/<name>/`, `~/.cline/rules/*.md`, `~/.cline/rules/lang/*.md` |
+| `copilot` | GitHub Copilot | `~/dev/AGENTS.md`, `~/.copilot/copilot-instructions.md`, `~/.copilot/skills/<name>/`, `~/.agents/skills/<name>/` |
+
+Only the harnesses you select have links created (shared destinations like `~/dev/AGENTS.md` and `~/.agents/skills/<name>/` are deduplicated automatically).
+
+**Claude Code hook setup (if you selected `claude`):**
+- macOS / Linux: merge `integrations/claude-settings.snippet.json` into `~/.claude/settings.json`
+- Windows: merge `integrations/claude-settings.windows.snippet.json` into `%USERPROFILE%\.claude\settings.json`
 
 **Windows linking notes:**
 - `bin/link.py` tries native symlinks first (works if Windows **Developer Mode** is enabled or running elevated).
 - Otherwise it automatically falls back to **NTFS directory junctions** (for skill folders) and **NTFS hardlinks** (for files on the same drive) — no admin rights needed and live-synced with `~/dev/.agents`.
-- `git pull` or atomic-save editors can replace a file with a new inode and break a hardlink — re-run `.\bin\link.ps1` after pulling updates (or enable Windows Developer Mode for native symlinks).
+- `git pull` or atomic-save editors can replace a file with a new inode and break a hardlink — re-run `uv run bin/link.py` (or `.\bin\link.ps1`) after pulling updates (or enable Windows Developer Mode for native symlinks).
 
 ### Cline
 
@@ -94,5 +109,5 @@ Get-Content "$env:USERPROFILE\.cache\agent-guard.log" -Tail 20               # a
 - Regex matching is a seatbelt, not a sandbox; use containers/VMs for real isolation.
 
 ## Adding a skill
-Create `skills/<name>/SKILL.md` with `name` + `description` frontmatter (`name` must match folder name), then re-run `./bin/link.sh` (macOS/Linux) or `.\bin\link.ps1` (Windows).
+Create `skills/<name>/SKILL.md` with `name` + `description` frontmatter (`name` must match folder name), then re-run `uv run bin/link.py` (or `./bin/link.sh` / `.\bin\link.ps1`).
 

@@ -2,18 +2,21 @@
 .SYNOPSIS
   Windows PowerShell entrypoint for ~/dev/.agents/bin/link.py.
 .EXAMPLE
-  .\bin\link.ps1 -DryRun
   .\bin\link.ps1
+  .\bin\link.ps1 -DryRun
+  .\bin\link.ps1 --harness cline,copilot --dry-run
 #>
-[CmdletBinding()]
 param(
-    [switch]$DryRun
+    [switch]$DryRun,
+    [Parameter(ValueFromRemainingArguments = $true)]
+    [string[]]$PassThruArgs
 )
 
 $ErrorActionPreference = 'Stop'
 $ScriptPath = Join-Path $PSScriptRoot 'link.py'
 $PyArgs = @($ScriptPath)
 if ($DryRun) { $PyArgs += '--dry-run' }
+if ($PassThruArgs) { $PyArgs += $PassThruArgs }
 
 function Test-RealPython {
     param([string]$Cmd)

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Thin wrapper around bin/link.py (cross-platform, idempotent).
-# Usage: ~/dev/.agents/bin/link.sh [--dry-run]
+# Usage: ~/dev/.agents/bin/link.sh [--dry-run] [--harness NAME[,NAME...]] [--all] [--list]
 set -euo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -15,5 +15,3 @@ else
   echo "Error: Python 3 (or uv) is required to run $DIR/link.py" >&2
   exit 1
 fi
-
-
