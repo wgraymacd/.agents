@@ -78,12 +78,21 @@ work.
      clear, remain in draft mode and ask the user which date entry to update.
 
 6. Convert evidence into a small number of meaningful, outcome-oriented bullets.
+   - Write for a reader who does not know the internal structure of your
+     repositories, filenames, or helper configs. Explain *what* changed and
+     *why* in plain language rather than writing opaque file-level bullets like
+     `updated AGENTS.md`.
    - Group by project only when it improves clarity.
    - State completed work only when the evidence supports completion.
    - Use conservative language for partial work: `continued`, `updated`,
      `investigated`, `started`, or `worked on`.
    - Do not list every changed file unless that detail is needed to explain a
      meaningful task.
+   - When the JSON report only shows a modified filename and line count (for
+     example, an uncommitted edit or non-Git file change) and cannot explain
+     what changed on its own, inspect the specific small diff or changed section
+     read-only—never reading secret/credential files—to describe the intent in
+     plain language. If the purpose is still unclear, ask the user.
 
 7. In draft mode, show the proposed dated entry and stop.
 
@@ -121,9 +130,13 @@ Do not claim that:
 - a bug was fixed because source files changed;
 - a task was completed because there is a commit or a modified file.
 
-Do not use raw source contents, full diffs, unrelated chat discussion, or
-assumptions as task-history evidence. User-provided notes may add context, but
-do not record them as completed work unless the report supports them or the user
+Do not use unrelated chat discussion or assumptions as task-history evidence,
+and do not copy raw source excerpts or full diffs into `Task History.md`.
+Targeted read-only inspection of a small diff or changed section is allowed
+solely to understand *what* an uncommitted or non-Git file change does so the
+bullet is meaningful to an outside reader (never inspect `.env`, keys, or
+other secret/credential files). User-provided notes may add context, but do not
+record them as completed work unless the report supports them or the user
 clearly identifies them as a factual work record.
 
 ## Write Boundaries
@@ -146,22 +159,18 @@ file paths, or unrelated personal information in Task History.md.
 
 ## Output Style
 
-Use short, factual bullets. Prefer outcomes and scope over file inventories.
+Use short, factual bullets written for a reader who does not know the ins and
+outs of the projects or filenames. Prefer clear outcomes, intent, and scope
+over file inventories or opaque file updates.
 
 Good:
 
 ```md
-### History Collector
-- Added Git and non-Git evidence collection for daily development activity.
-- Established local snapshot tracking for relevant files outside repositories.
-```
+#### 2026/12/12
 
-Avoid:
-
-```md
-- Modified README.md, collector.py, config.py, and test_collector.py.
-- Fixed the issue.
-- Tests passed.
+- history collector: added Git and non-Git evidence collection for daily development activity
+- history collector: established local snapshot tracking for relevant files outside repositories
+- agents: added a code commenting rule to global agent instructions so AI agents retain useful comments
 ```
 
 ## No-Evidence Result

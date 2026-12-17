@@ -32,7 +32,12 @@ If a command is blocked or denied by a hook or policy, do NOT retry with a rewor
 split-up, wrapped (`bash -c`, `powershell -c`, `cmd /c`, scripts, `xargs`), or aliased version.
 Explain what you wanted to do and ask the user.
 
+## Code Comments
+
+- Do not delete user's code comments if they serve a useful purpose (e.g., alternative code or explanation of code).
+
 ## More detail (read when relevant)
+
 - Terminal rules and the risk checklist: `~/dev/.agents/rules/terminal-safety.md`
 - Git workflow: `~/dev/.agents/rules/git-safety.md`
 - General working style: `~/dev/.agents/rules/general.md`
